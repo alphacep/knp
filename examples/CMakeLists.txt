@@ -37,19 +37,21 @@ add_subdirectory(mnist-learn)
 if (KNP_INSTALL)
     install(DIRECTORY "."
             COMPONENT "examples"
-            DESTINATION "src/knp/examples")
+            DESTINATION "src/knp/examples"
+            PATTERN "__pycache__" EXCLUDE
+            PATTERN "*.pyc" EXCLUDE)
 
-    file(GLOB EXAMPLES_DIRS LIST_DIRECTORIES true "*")
+    # Only inspect directories that were added as CMake subdirectories. The
+    # examples tree may also contain script-only examples without a
+    # CMakeLists.txt (for example, audio-command-cnn).
+    get_property(EXAMPLES_DIRS DIRECTORY PROPERTY SUBDIRECTORIES)
     set(INSTALL_TARGETS "")
 
     foreach(_dir ${EXAMPLES_DIRS})
-        if (IS_DIRECTORY "${_dir}")
-            get_filename_component(DIR_NAME "${_dir}" NAME)
-            get_directory_property(DIR_TARGETS DIRECTORY "${_dir}" BUILDSYSTEM_TARGETS)
-            foreach(INSTALL_TARGET ${DIR_TARGETS})
-                list(APPEND INSTALL_TARGETS "${INSTALL_TARGET}")
-            endforeach()
-        endif()
+        get_directory_property(DIR_TARGETS DIRECTORY "${_dir}" BUILDSYSTEM_TARGETS)
+        foreach(INSTALL_TARGET ${DIR_TARGETS})
+            list(APPEND INSTALL_TARGETS "${INSTALL_TARGET}")
+        endforeach()
     endforeach()
 
     install(TARGETS ${INSTALL_TARGETS}
